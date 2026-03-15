@@ -4,33 +4,32 @@ A Retrieval-Augmented Generation (RAG) system designed to answer questions about
 
 ## Overview
 
-This application is a full-stack web application that enables users to query course materials and receive intelligent, context-aware responses. It uses ChromaDB for vector storage, Anthropic's Claude for AI generation, and provides a web interface for interaction.
+This application is a full-stack web application that enables users to query course materials and receive intelligent, context-aware responses. It uses ChromaDB for vector storage, Ollama (local LLM) for AI generation, and provides a web interface for interaction.
 
 
 ## Prerequisites
 
 - Python 3.11 or higher
 - uv (Python package manager)
-- An Anthropic API key (for Claude AI)
+- Ollama installed and running locally
 - **For Windows**: Use Git Bash to run the application commands - [Download Git for Windows](https://git-scm.com/downloads/win)
 
 ## Installation
 
-1. **Install uv** (if not already installed)
+1. **Install Ollama** (if not already installed)
+   Download from https://ollama.com and run:
+   ```bash
+   ollama pull llama3.1
+   ```
+
+2. **Install uv** (if not already installed)
    ```bash
    curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
 
-2. **Install Python dependencies**
+3. **Install Python dependencies**
    ```bash
    uv sync
-   ```
-
-3. **Set up environment variables**
-   
-   Create a `.env` file in the root directory:
-   ```bash
-   ANTHROPIC_API_KEY=your_anthropic_api_key_here
    ```
 
 ## Running the Application

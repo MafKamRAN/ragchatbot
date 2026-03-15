@@ -27,6 +27,6 @@ class Config:
     MAX_HISTORY: int = 2         # Number of conversation messages to remember
     
     # Database paths
-    CHROMA_PATH: str = "./chroma_db"  # ChromaDB storage location
+    FAISS_PATH: str = "./faiss_db"  # FAISS storage location
 
 config = Config()

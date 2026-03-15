@@ -16,8 +16,8 @@ class RAGSystem:
         
         # Initialize core components
         self.document_processor = DocumentProcessor(config.CHUNK_SIZE, config.CHUNK_OVERLAP)
-        self.vector_store = VectorStore(config.CHROMA_PATH, config.EMBEDDING_MODEL, config.MAX_RESULTS)
-        self.ai_generator = AIGenerator(config.ANTHROPIC_API_KEY, config.ANTHROPIC_MODEL)
+        self.vector_store = VectorStore(config.FAISS_PATH, config.EMBEDDING_MODEL, config.MAX_RESULTS)
+        self.ai_generator = AIGenerator(config.OLLAMA_HOST, config.OLLAMA_MODEL)
         self.session_manager = SessionManager(config.MAX_HISTORY)
         
         # Initialize search tools

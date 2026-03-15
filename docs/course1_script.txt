@@ -1,0 +1,278 @@
+Course Title: Agent Skills - Marketing Campaign Analysis
+Course Link: https://github.com/the-schoolofai/agent-skills-files
+Course Instructor: School of AI
+
+Lesson 1: Introduction to Agent Skills and Marketing Analytics
+
+Welcome to this comprehensive course on using AI agents for marketing campaign analysis. In this course, you will learn how to leverage AI capabilities to analyze marketing data, evaluate channel performance, and make data-driven budget allocation decisions.
+
+The course is divided into multiple parts covering different aspects of marketing analytics:
+- Part 1: Initial conversation and basic analysis
+- Part 2: Efficiency analysis with advanced metrics
+- Part 3: Budget reallocation strategies
+
+By the end of this course, you will be able to:
+1. Analyze marketing campaign performance across multiple channels
+2. Calculate key metrics like CTR, CVR, ROAS, and CPA
+3. Apply budget reallocation rules based on performance data
+4. Create comprehensive reports for stakeholders
+
+Let's begin by understanding the data structure we will be working with.
+
+Lesson 2: Data Structure and Quality Checks
+
+The CSV file contains campaign performance data across multiple advertising channels.
+
+DATA STRUCTURE
+The CSV file has the following columns:
+- date: The date of the campaign data (format: YYYY-MM-DD)
+- campaign_name: Name of the specific campaign
+- channel: The advertising channel (Facebook_Ads, Google_Ads, TikTok_Ads, Email)
+- segment: Customer segment (New_Customers, Retargeting, Loyalty)
+- impressions: Number of times the ad was displayed
+- clicks: Number of clicks on the ad
+- conversions: Number of conversions (purchases/actions)
+- spend: Amount spent on the campaign
+- revenue: Revenue generated from the campaign
+- orders: Number of orders placed
+
+CHANNELS COVERED
+- Facebook_Ads: Social media advertising platform
+- Google_Ads: Search and display advertising platform
+- TikTok_Ads: Short-form video advertising platform
+- Email: Email marketing campaigns
+
+DATA QUALITY CHECKS
+When analyzing the data, check for:
+- Missing values in any column
+- Anomalies such as zero impressions with clicks (possible for email)
+- Negative values that shouldn't exist
+- Inconsistent date formats
+
+Note: Email campaigns typically do not have impression data as email marketing doesn't track impressions the same way as ad platforms. This is indicated by blank/impression values for email channels.
+
+Historical Benchmarks for Comparison:
+Channel, CTR, CVR
+Facebook_Ads, 2.5%, 3.8%
+Google_Ads, 5.0%, 4.5%
+TikTok_Ads, 2.0%, 0.9%
+Email, 15.0%, 2.1%
+
+Lesson 3: Funnel Analysis - CTR and CVR
+
+Funnel analysis helps understand how effectively each channel converts users from awareness to action.
+
+CLICK THROUGH RATE (CTR)
+CTR measures the percentage of people who clicked on an ad after seeing it.
+Formula: CTR = Clicks / Impressions
+
+For channels without impressions (like Email), CTR is calculated as:
+CTR = Clicks / (Impressions or unique sends) - or omitted if not applicable
+
+CONVERSION RATE (CVR)
+CVR measures the percentage of clicks that resulted in conversions.
+Formula: CVR = Conversions / Clicks
+
+HOW TO COMPARE
+Compare calculated metrics against historical benchmarks:
+- If actual CTR > benchmark CTR: Channel is performing well in attracting clicks
+- If actual CTR < benchmark CTR: Channel may need ad creative optimization
+- If actual CVR > benchmark CVR: Channel is effective at converting clicks to sales
+- If actual CVR < benchmark CVR: Landing page or offer may need improvement
+
+INTERPRETATION GUIDELINES
+- For each channel, look at both CTR and CVR together
+- High CTR but low CVR: Ads are engaging but landing pages may need work
+- Low CTR but high CVR: Ads may not be reaching the right audience, but the offer is compelling
+- Both high: Excellent channel performance
+- Both low: Needs investigation - could be audience, creative, or landing page issues
+
+Lesson 4: Efficiency Analysis - ROAS, CPA, and Net Profit
+
+Beyond funnel metrics, efficiency metrics help understand the profitability of each channel.
+
+RETURN ON AD SPEND (ROAS)
+ROAS measures the revenue generated for every dollar spent on advertising.
+Formula: ROAS = Revenue / Spend
+Example: If you spend $1000 and generate $5000 in revenue, ROAS = 5.0x
+
+Target ROAS: 4.0x minimum (every dollar should return at least $4)
+
+COST PER ACQUISITION (CPA)
+CPA measures the cost to acquire one customer/conversion.
+Formula: CPA = Spend / Conversions
+Example: If you spend $1000 and get 20 conversions, CPA = $50
+
+Max CPA: $50 (should not exceed this threshold)
+
+NET PROFIT
+Net Profit accounts for all costs including shipping and product costs.
+Formula: Net Profit = Revenue - Total Costs
+Where: Total Costs = Spend + (Orders × Shipping Cost) + (Revenue × Product Cost Percentage)
+
+Assumptions:
+- Shipping Cost: $8 per order (average)
+- Product Cost Percentage: 35% of revenue
+
+INTERPRETATION
+- ROAS >= 4.0x: Profitable channel
+- ROAS < 4.0x: Channel may not be generating enough revenue relative to spend
+- CPA <= $50: Cost-effective customer acquisition
+- CPA > $50: Need to optimize to reduce acquisition cost
+- Net Profit > 0: Channel is profitable after all costs
+- Net Profit <= 0: Channel is losing money
+
+EFFICIENCY ANALYSIS OUTPUT FORMAT
+Create a table summarizing:
+- Channel
+- ROAS (actual and % of target)
+- CPA (actual and % of max)
+- Net Profit
+- Whether ROAS meets target, CPA is below max, and Net Profit is positive
+
+Lesson 5: Budget Reallocation Rules
+
+Based on performance analysis, budgets should be reallocated to maximize ROI.
+
+RULE 0: MINIMUM DATA ELIGIBILITY
+A channel is eligible for budget changes only if it has >= 50 conversions in the analysis period.
+Channels below threshold: classify as INSUFFICIENT_DATA -> MAINTAIN
+
+RULE 1: CHANNEL CLASSIFICATION
+
+Classify each channel into exactly one category. Apply rules in order (first match wins):
+
+PAUSE (100% decrease)
+Any condition triggers:
+- User states channel has been negative for 3+ consecutive weeks
+- User states no improvement after optimization efforts for 3+ weeks
+
+DECREASE_HEAVY (45% decrease)
+Any condition triggers:
+- ROAS < 50% of target AND Net Profit <= 0
+- CPA > 150% of max AND Net Profit <= 0
+- All three fail: ROAS < 100% AND CPA > 100% AND Net Profit <= 0
+- User states channel has been negative for 2 consecutive weeks
+
+INCREASE (use user-specified cap, default 15%)
+All conditions must be met:
+- ROAS >= 115% of target
+- CPA <= 80% of max
+- Net Profit > 0
+
+DECREASE_LIGHT (25% decrease)
+Any condition triggers (if not already classified):
+- ROAS < 80% of target
+- CPA > 120% of max
+
+MAINTAIN (0% change)
+Does not meet any above criteria.
+
+RULE 2: CALCULATE BUDGET CHANGES
+
+Step 1: Calculate Decreases (apply in full)
+- DECREASE_HEAVY: decrease = current_spend * 0.45
+- DECREASE_LIGHT: decrease = current_spend * 0.25
+
+Step 2: Calculate Freed Budget
+- freed_budget = sum(all decreases)
+
+Step 3: Allocate to INCREASE Channels
+- Distribute proportionally by Net Profit
+- weight = channel_net_profit / sum(net_profit of all INCREASE channels)
+- proposed_increase = freed_budget * weight
+
+Step 4: Apply Caps
+- Per-channel cap: Use user-specified value if provided, otherwise default to 15%
+  - max_increase = current_spend * increase_cap
+  - final_increase = min(proposed_increase, max_increase)
+- User reallocation limit (if specified): Applies to increases only, not decreases
+
+Step 5: Calculate Unallocated Savings
+- unallocated = freed_budget - sum(final_increases)
+- Report as "available for reserve"
+
+BUDGET REALLOCATION CONSTRAINTS
+- User can shift up to $10,000 between channels (example limit)
+- Limit increases to 15% per channel (example cap)
+
+DECISION MATRIX SUMMARY
+| Condition | Classification | Change |
+|-----------|----------------|--------|
+| Negative 3+ weeks (user-stated) | PAUSE | -100% |
+| No improvement 3+ weeks (user-stated) | PAUSE | -100% |
+| Negative 2 weeks (user-stated) | DECREASE_HEAVY | -45% |
+| ROAS < 50% AND Net Profit <= 0 | DECREASE_HEAVY | -45% |
+| CPA > 150% AND Net Profit <= 0 | DECREASE_HEAVY | -45% |
+| ROAS < 100% AND CPA > 100% AND Net Profit <= 0 | DECREASE_HEAVY | -45% |
+| ROAS >= 115% AND CPA <= 80% AND Net Profit > 0 | INCREASE | +15% cap |
+| ROAS < 80% | DECREASE_LIGHT | -25% |
+| CPA > 120% | DECREASE_LIGHT | -25% |
+| All other cases | MAINTAIN | 0% |
+
+Lesson 6: Agent Skills Overview
+
+WHAT ARE AGENT SKILLS?
+Agent Skills are a lightweight, open format for extending AI agent capabilities. They are essentially folders containing:
+- Instructions (SKILL.md)
+- Scripts
+- Assets
+- Resources
+
+THE SHIFT IN AI AGENTS
+The industry is shifting from specialized agents (Research, Coding, Finance) to general-purpose agents using code as the universal interface.
+
+WHAT SKILLS ENABLE
+- Domain expertise: Teach agents about specific industries or topics
+- Repeatable workflows: Create consistent processes
+- New capabilities: Extend what agents can do
+
+KEY CHARACTERISTICS
+- Portable: Work across different agent products
+- Composable: Can be combined for complex workflows
+
+PROGRESSIVE DISCLOSURE
+- Metadata: Always loaded
+- Instructions: When triggered
+- Resources: As needed
+
+SKILL STRUCTURE
+A typical skill folder contains:
+- SKILL.md: Main instruction file
+- references/: Additional reference materials
+- scripts/: Code scripts
+- assets/: Media or data files
+
+Agent Skills provide a standardized way to customize AI behavior for specific use cases like marketing campaign analysis.
+
+Lesson 7: Sample Prompts and Best Practices
+
+INITIAL CONVERSATION PROMPT
+"I'm attaching my weekly marketing campaign data. Analyze the data to help me understand how each channel is doing (funnel and efficiency performance) and if I need to reallocate my budget. I can shift up to $10k between channels, and limit increases to 15% per channel."
+
+ANALYSIS REQUEST PROMPT
+"Hey Claude—I just added the 'analyzing-marketing-campaign' skill. Can you make something amazing with it?"
+
+EXCEL REPORT CREATION
+Create an Excel report with:
+- Executive Summary sheet with key findings and a budget reallocation table
+- Funnel Analysis sheet
+- Efficiency Analysis sheet
+- Raw Data sheet
+
+Use color coding: green for good, red for bad.
+
+BEST PRACTICES
+- Always include formulas and references in Excel sheets when possible
+- Present results directly in the chat
+- Use tables for clear comparison of metrics
+- Include brief interpretations for each channel
+- Always verify data quality before analysis
+- Consider historical context when available
+
+MULTI-WEEK CONSIDERATIONS
+If user provides historical context:
+- "Channel X has been negative for 2+ weeks" -> Upgrade to DECREASE_HEAVY or PAUSE
+- "Channel X has been negative for 3+ weeks" -> PAUSE (set budget to $0)
+- "We changed Channel X's budget last week" -> Override to MAINTAIN (allow 5-7 days to stabilize)
+- "Channel X improved from last week" -> Can upgrade DECREASE_LIGHT to MAINTAIN

@@ -1,12 +1,12 @@
-import anthropic
+import ollama
 from typing import List, Optional, Dict, Any
 
 
 class AIGenerator:
-    """Handles interactions with Anthropic's Claude API for generating responses"""
-    
+    """Handles interactions with Ollama for generating responses"""
+
     # Static system prompt to avoid rebuilding on each call
-    SYSTEM_PROMPT = """ You are an AI assistant specialized in course materials and educational content with access to a comprehensive search tool for course information.
+    SYSTEM_PROMPT = """You are an AI assistant specialized in course materials and educational content with access to a comprehensive search tool for course information.
 
 Search Tool Usage:
 - Use the search tool **only** for questions about specific course content or detailed educational materials
@@ -29,108 +29,117 @@ All responses must be:
 4. **Example-supported** - Include relevant examples when they aid understanding
 Provide only the direct answer to what was asked.
 """
-    
-    def __init__(self, api_key: str, model: str):
-        self.client = anthropic.Anthropic(api_key=api_key)
+
+    def __init__(self, host: str, model: str):
+        self.host = host
         self.model = model
-        
-        # Pre-build base API parameters
-        self.base_params = {
-            "model": self.model,
+
+        # Pre-build base parameters
+        self.base_options = {
             "temperature": 0,
-            "max_tokens": 800
+            "num_predict": 800
         }
-    
+
     def generate_response(self, query: str,
                          conversation_history: Optional[str] = None,
                          tools: Optional[List] = None,
                          tool_manager=None) -> str:
         """
         Generate AI response with optional tool usage and conversation context.
-        
+
         Args:
             query: The user's question or request
             conversation_history: Previous messages for context
             tools: Available tools the AI can use
             tool_manager: Manager to execute tools
-            
+
         Returns:
             Generated response as string
         """
-        
-        # Build system content efficiently - avoid string ops when possible
+
+        # Build system content efficiently
         system_content = (
             f"{self.SYSTEM_PROMPT}\n\nPrevious conversation:\n{conversation_history}"
-            if conversation_history 
+            if conversation_history
             else self.SYSTEM_PROMPT
         )
-        
-        # Prepare API call parameters efficiently
+
+        # Prepare messages for Ollama
+        messages = [{"role": "system", "content": system_content}]
+
+        # Add conversation history if available
+        if conversation_history:
+            messages.append({"role": "user", "content": conversation_history})
+
+        messages.append({"role": "user", "content": query})
+
+        # Prepare API call parameters
         api_params = {
-            **self.base_params,
-            "messages": [{"role": "user", "content": query}],
-            "system": system_content
+            "model": self.model,
+            "messages": messages,
+            "options": self.base_options
         }
-        
-        # Add tools if available
+
+        # Add tools if available (Ollama function calling)
         if tools:
             api_params["tools"] = tools
-            api_params["tool_choice"] = {"type": "auto"}
-        
-        # Get response from Claude
-        response = self.client.messages.create(**api_params)
-        
-        # Handle tool execution if needed
-        if response.stop_reason == "tool_use" and tool_manager:
-            return self._handle_tool_execution(response, api_params, tool_manager)
-        
+
+        # Get response from Ollama
+        response = ollama.chat(**api_params)
+
+        # Check if the model wants to use a tool
+        if response.get("message", {}).get("tool_calls") and tool_manager:
+            return self._handle_tool_execution(response, messages, tool_manager)
+
         # Return direct response
-        return response.content[0].text
-    
-    def _handle_tool_execution(self, initial_response, base_params: Dict[str, Any], tool_manager):
+        return response["message"]["content"]
+
+    def _handle_tool_execution(self, initial_response: Dict[str, Any],
+                                base_messages: List[Dict],
+                                tool_manager) -> str:
         """
         Handle execution of tool calls and get follow-up response.
-        
+
         Args:
             initial_response: The response containing tool use requests
-            base_params: Base API parameters
+            base_messages: Base messages for context
             tool_manager: Manager to execute tools
-            
+
         Returns:
             Final response text after tool execution
         """
         # Start with existing messages
-        messages = base_params["messages"].copy()
-        
+        messages = base_messages.copy()
+
         # Add AI's tool use response
-        messages.append({"role": "assistant", "content": initial_response.content})
-        
+        ai_message = initial_response["message"]
+        messages.append({"role": "assistant", "content": ai_message.get("content", "")})
+
         # Execute all tool calls and collect results
-        tool_results = []
-        for content_block in initial_response.content:
-            if content_block.type == "tool_use":
-                tool_result = tool_manager.execute_tool(
-                    content_block.name, 
-                    **content_block.input
-                )
-                
-                tool_results.append({
-                    "type": "tool_result",
-                    "tool_use_id": content_block.id,
-                    "content": tool_result
-                })
-        
-        # Add tool results as single message
-        if tool_results:
-            messages.append({"role": "user", "content": tool_results})
-        
+        tool_calls = ai_message.get("tool_calls", [])
+
+        for tool_call in tool_calls:
+            # Get tool name and arguments
+            tool_name = tool_call["function"]["name"]
+            tool_args = tool_call["function"]["arguments"]
+
+            # Execute the tool
+            tool_result = tool_manager.execute_tool(tool_name, **tool_args)
+
+            # Add tool result to messages
+            messages.append({
+                "role": "tool",
+                "content": tool_result,
+                "name": tool_name
+            })
+
         # Prepare final API call without tools
         final_params = {
-            **self.base_params,
+            "model": self.model,
             "messages": messages,
-            "system": base_params["system"]
+            "options": self.base_options
         }
-        
+
         # Get final response
-        final_response = self.client.messages.create(**final_params)
-        return final_response.content[0].text
+        final_response = ollama.chat(**final_params)
+        return final_response["message"]["content"]
